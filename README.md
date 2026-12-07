@@ -51,7 +51,7 @@ A graphics card with Vulkan support (NVIDIA / AMD / Intel Arc) is optional but m
    No administrator rights are needed; it installs for your user only (`%LOCALAPPDATA%\Programs\Roman`).
 3. Tick **"Start Roman now"** on the last page. A small Roman icon appears next to the clock.
 4. *(Recommended)* Get **Roman Brain**, the offline language model (2.4 GB), so Roman understands loose wording, answers questions and rewrites text.
-   Download **`Get Roman Brain.cmd`** and **`Get-RomanBrain.ps1`** from the same release into one folder and double-click `Get Roman Brain.cmd`.
+   Download **`Get-RomanBrain.cmd`** and **`Get-RomanBrain.ps1`** from the same release into one folder and double-click `Get-RomanBrain.cmd`.
    It downloads the model from Hugging Face, **verifies its SHA-256 checksum**, and puts it next to Roman. Then right-click the tray icon -> **Exit**, and start Roman again from the Start menu.
 5. Say **"Hey Roman"**, wait for the beep, then **"volume 50"**.
 

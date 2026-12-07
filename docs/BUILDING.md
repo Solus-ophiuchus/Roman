@@ -52,7 +52,7 @@ What it does (`installer\build.ps1`):
 1. `dotnet publish` a **self-contained** win-x64 build (its own .NET runtime inside, so the user needs nothing installed). Removes the ARM64/x86 native folders.
 2. Copies the app-local **Visual C++ runtime DLLs** next to **every** native engine folder (Windows resolves a native library's dependencies from its *own* folder first; a clean PC may lack them).
 3. Builds `RomanSetup-<version>.msi` with WiX (`installer\Package.wxs`): per-user, wizard UI, Start-menu shortcut, "start with Windows", `MajorUpgrade` (fixed `UpgradeCode`), closes a running Roman, cleans `models\llm\*.gguf` and the language-model cache on uninstall. Runs Windows Installer validation (ICE38/64/91 are suppressed - normal for per-user MSIs).
-4. Writes `dist\Roman-<version>\`: the MSI, `Install Roman.cmd` (MSI then Brain), `Install Roman Brain.cmd` (copies a local Brain), `Get Roman Brain.cmd` + `Get-RomanBrain.ps1` (downloads it), `README.txt`, and `SHA256SUMS.txt`.
+4. Writes `dist\Roman-<version>\`: the MSI, `Install Roman.cmd` (MSI then Brain), `Install Roman Brain.cmd` (copies a local Brain), `Get-RomanBrain.cmd` + `Get-RomanBrain.ps1` (downloads it), `README.txt`, and `SHA256SUMS.txt`.
 
 Why the Brain is not in the MSI: Windows Installer / WiX reject any single file of 2 GiB or more.
 

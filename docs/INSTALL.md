@@ -36,8 +36,8 @@ Roman Brain is `Qwen3-4B-Instruct-2507-Q4_K_M.gguf` (Apache-2.0). It is too big 
 
 **Online (recommended):**
 
-1. From the release page download **`Get Roman Brain.cmd`** *and* **`Get-RomanBrain.ps1`** into the **same folder** (e.g. Downloads).
-2. Double-click **`Get Roman Brain.cmd`**. A console window shows a progress bar. It:
+1. From the release page download **`Get-RomanBrain.cmd`** *and* **`Get-RomanBrain.ps1`** into the **same folder** (e.g. Downloads).
+2. Double-click **`Get-RomanBrain.cmd`**. A console window shows a progress bar. It:
    * finds your Roman installation (the installer records it in the registry),
    * checks you have the free disk space,
    * downloads the file **resumably** (if the connection drops, run it again - it continues),
@@ -108,7 +108,7 @@ Your own data in `%APPDATA%\Roman` (settings, log, routines, notes) is **kept**;
 | No beep after "Hey Roman" | Microphone permission off (see section 1); no English speech pack (Roman shows a balloon); wrong default microphone in *Settings -> System -> Sound -> Input*. Check `roman.log` - lines starting `idle wake` show what Windows heard and its confidence. Lower `"MinConfidence"` (default 0.8) to 0.7 if it hears you but rejects you. |
 | It reacts to the TV / false wake-ups | Raise `"MinConfidence"` to 0.9. |
 | Understanding feels slow | Run `--selftest`: *Whisper runs on* and *language model runs on* should say GPU if you have a graphics card. See the manual's *GPU* chapter. |
-| Roman Brain download stops | Run `Get Roman Brain.cmd` again; it resumes. Use `-FromFile` for offline copies. |
+| Roman Brain download stops | Run `Get-RomanBrain.cmd` again; it resumes. Use `-FromFile` for offline copies. |
 | Corporate PC blocks MSI / scripts | The `.cmd` runs PowerShell with `-ExecutionPolicy Bypass` for that one script only. If policy forbids it, copy the `.gguf` by hand into `models\llm`. |
 
 More in [MANUAL.md](MANUAL.md#15-troubleshooting).

@@ -112,7 +112,7 @@ pause
 }
 Copy-Item (Join-Path $inst 'README.txt') (Join-Path $out 'README.txt') -Force
 Copy-Item (Join-Path $inst 'Get-RomanBrain.ps1') (Join-Path $out 'Get-RomanBrain.ps1') -Force        # downloads Roman Brain (for people who got only the .msi)
-Copy-Item (Join-Path $inst 'Get Roman Brain.cmd') (Join-Path $out 'Get Roman Brain.cmd') -Force
+Copy-Item (Join-Path $inst 'Get-RomanBrain.cmd') (Join-Path $out 'Get-RomanBrain.cmd') -Force
 
 # checksums, so a copy that travelled by USB stick or cloud drive can be checked:  Get-FileHash <file> -Algorithm SHA256
 Get-ChildItem $out -Recurse -File -Include *.msi, *.gguf | ForEach-Object {
