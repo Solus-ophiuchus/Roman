@@ -13,7 +13,7 @@ Roman is a small tray program. Your voice is turned into text on your own PC (Wh
 (Qwen3-4B) decide what you meant, and Roman does it. **Nothing you say, read or copy leaves your computer.** The only thing Roman ever does
 on the internet is install an app, and only when you ask it to.
 
-![Windows 10/11](https://img.shields.io/badge/Windows-10%20%7C%2011-blue) ![.NET 8](https://img.shields.io/badge/.NET-8-purple) ![offline](https://img.shields.io/badge/runs-offline-green)
+![License: MIT](https://img.shields.io/badge/license-MIT-green) ![Windows 10/11](https://img.shields.io/badge/Windows-10%20%7C%2011-blue) ![.NET 8](https://img.shields.io/badge/.NET-8-purple) ![offline](https://img.shields.io/badge/runs-offline-green)
 
 ---
 
@@ -91,3 +91,7 @@ Several features (Bluetooth connect for some devices, Apple Music, multi-monitor
 Issues and pull requests are welcome.
 
 > **Honest limits:** Roman is not a general chatbot - the 4B model knows what it was trained on and is sometimes wrong; the question-on-screen tool is meant for studying and practice, reads text only (no diagrams), and can be wrong on maths-heavy pages.
+
+## License
+
+Roman's own code is released under the [MIT License](LICENSE). It is built on other open-source projects and ships with third-party models, each under its own license (the speech model is MIT, the language model Roman Brain is Apache-2.0) - see [installer/THIRD-PARTY-NOTICES.txt](installer/THIRD-PARTY-NOTICES.txt).
