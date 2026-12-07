@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWindowsForms>true</UseWindowsForms>
+    <!-- only for System.Windows.Automation (UI Automation client), used to drive the Apple Music app -->
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>Roman</AssemblyName>
+    <Product>Roman</Product>
+    <Description>Roman - offline voice launcher</Description>
+    <Version>2.3.1</Version>
+    <ApplicationIcon>installer\assets\roman.ico</ApplicationIcon>
+    <!-- the installer build lives in .\installer; keep it out of the app's compile items -->
+    <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- UseWPF removes System.IO from the implicit usings (WPF has its own Path); the code uses File/Path/Directory throughout -->
+    <Using Include="System.IO" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.Speech" Version="10.0.12" />
+    <PackageReference Include="Whisper.net" Version="1.9.1" />
+    <PackageReference Include="Whisper.net.Runtime" Version="1.9.1" />
+    <!-- the same speech engine built for the graphics card (any vendor, via Vulkan); used only after a safe test passes -->
+    <PackageReference Include="Whisper.net.Runtime.Vulkan" Version="1.9.1" />
+    <!-- the local language model (llama.cpp); CPU only so it runs on any PC -->
+    <PackageReference Include="LLamaSharp" Version="0.27.0" />
+    <PackageReference Include="LLamaSharp.Backend.Cpu" Version="0.27.0" />
+    <!-- the same engine built for the graphics card (any vendor, via Vulkan); used only after a safe test passes -->
+    <PackageReference Include="LLamaSharp.Backend.Vulkan" Version="0.27.0" />
+    <!-- the logo, for the tray icon -->
+    <EmbeddedResource Include="installer\assets\roman.ico" LogicalName="roman.ico" />
+  </ItemGroup>
+
+</Project>

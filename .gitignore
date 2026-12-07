@@ -1,0 +1,20 @@
+﻿# build output
+bin/
+obj/
+dist/
+installer/staging/
+
+# local / maintainer-only
+*.user
+.vs/
+installer/tests/
+
+# models and large binaries are never committed (see docs/INSTALL.md and installer/Get-RomanBrain.ps1)
+*.gguf
+*.bin
+*.msi
+*.zip
+
+# Windows noise
+Thumbs.db
+Desktop.ini

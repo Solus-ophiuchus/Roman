@@ -1,0 +1,42 @@
+THIRD-PARTY SOFTWARE USED BY ROMAN
+===================================
+
+Roman downloads nothing by itself at run time; everything below is shipped in the installer (Roman Brain is downloaded once by Get-RomanBrain.ps1). The only network use is when you ask Roman to install an app: it then calls Windows' own winget tool.
+Each component remains under its own license. Please see the linked projects for the full license texts.
+(This list was written by hand: check it against the projects' own license files before redistributing widely.)
+
+  .NET runtime, Windows Forms and WPF (its UI Automation client, used to operate the Apple Music app)
+                                             MIT License        Copyright (c) .NET Foundation and Contributors
+                                             https://github.com/dotnet/runtime  https://github.com/dotnet/wpf
+  System.Speech (Windows speech recognition API wrapper)
+                                             MIT License        Copyright (c) .NET Foundation and Contributors
+                                             https://github.com/dotnet/runtime
+  Whisper.net (.NET bindings for whisper.cpp) MIT License       Copyright (c) Sandro Hanea
+                                             https://github.com/sandrohanea/whisper.net
+  whisper.cpp and ggml (speech recognition engine, native libraries in app\runtimes)
+                                             MIT License        Copyright (c) The ggml authors
+                                             https://github.com/ggerganov/whisper.cpp
+  OpenAI Whisper "small.en" model (models\ggml-small.en.bin, in ggml format)
+                                             MIT License        Copyright (c) 2022 OpenAI
+                                             https://github.com/openai/whisper
+                                             https://huggingface.co/ggerganov/whisper.cpp
+  LLamaSharp (.NET bindings for llama.cpp) ... MIT License      Copyright (c) SciSharp
+                                             https://github.com/SciSharp/LLamaSharp
+  llama.cpp and ggml (language model engine, native libraries in app\runtimes\win-x64\native, including the
+  graphics-card build that uses Vulkan; the Vulkan loader itself comes with your graphics driver)
+                                             MIT License        Copyright (c) The ggml authors
+                                             https://github.com/ggml-org/llama.cpp
+  Whisper.net.Runtime.Vulkan (graphics-card build of the speech engine, in app\runtimes\vulkan)
+                                             MIT License        Copyright (c) Sandro Hanea and the ggml authors
+                                             https://github.com/sandrohanea/whisper.net
+  Qwen3-4B-Instruct-2507 language model (Roman Brain: models\llm\Qwen3-4B-Instruct-2507-Q4_K_M.gguf)
+                                             Apache License 2.0 Copyright (c) Alibaba Cloud (Qwen team)
+                                             https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507
+                                             https://www.apache.org/licenses/LICENSE-2.0
+                                             GGUF conversion by the LM Studio community:
+                                             https://huggingface.co/lmstudio-community/Qwen3-4B-Instruct-2507-GGUF
+  Microsoft Visual C++ runtime (msvcp140.dll, vcruntime140.dll, vcruntime140_1.dll, vcomp140.dll)
+                                             Redistributable under the Microsoft Visual Studio redistribution terms
+                                             https://learn.microsoft.com/cpp/windows/redistributing-visual-cpp-files
+
+Microsoft and Windows are trademarks of the Microsoft group of companies.

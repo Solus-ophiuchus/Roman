@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Roman installer (WiX 5).  Per-user install: no administrator rights needed.
+  Build:  see installer\build.ps1
+  The UpgradeCode below must never change - it is how newer versions replace older ones.
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui"
+     xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util">
+
+  <Package Name="Roman"
+           Manufacturer="Roman"
+           Version="$(var.AppVersion)"
+           UpgradeCode="805D4F34-0A3F-4E13-8E24-A39D2FB66F61"
+           Scope="perUser"
+           InstallerVersion="500"
+           Language="1033"
+           Compressed="yes">
+
+    <SummaryInformation Description="Roman - offline voice launcher" />
+    <MajorUpgrade DowngradeErrorMessage="A newer version of Roman is already installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="mszip" />
+
+    <!-- Windows 10 and 11 both report 6.3 to Windows Installer, so this can only rule out older/32-bit Windows -->
+    <Launch Condition="Installed OR VersionNT64 &gt;= 603"
+            Message="Roman needs 64-bit Windows 10 or Windows 11." />
+
+    <!-- logo / Add-Remove Programs -->
+    <Icon Id="RomanIcon" SourceFile="assets\roman.ico" />
+    <Property Id="ARPPRODUCTICON" Value="RomanIcon" />
+    <!-- name of the "start with Windows" registry value (Roman itself writes the same one); only changed for tests -->
+    <Property Id="RUNVALUENAME" Value="Roman" />
+
+    <!-- stop a running Roman before files are replaced or removed -->
+    <util:CloseApplication Id="CloseRoman" Target="Roman.exe" CloseMessage="no" RebootPrompt="no" TerminateProcess="1" />
+
+    <!-- %LOCALAPPDATA%\Programs\Roman\{app, models} -->
+    <StandardDirectory Id="LocalAppDataFolder">
+      <!-- %LOCALAPPDATA%\Roman\cache: Roman keeps its prepared language-model instructions here -->
+      <Directory Id="RomanDataDir" Name="Roman">
+        <Directory Id="CacheDir" Name="cache" />
+      </Directory>
+      <Directory Id="ProgramsDir" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="Roman">
+          <Directory Id="APPDIR" Name="app" />
+          <Directory Id="MODELSDIR" Name="models">
+            <Directory Id="LLMDIR" Name="llm" />
+          </Directory>
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder" />
+
+    <Feature Id="Main" Title="Roman" Level="1" AllowAbsent="no">
+      <ComponentGroupRef Id="AppFiles" />
+      <ComponentGroupRef Id="ModelFiles" />
+      <ComponentRef Id="RomanExeComponent" />
+      <ComponentRef Id="StartupComponent" />
+      <ComponentRef Id="ReadmeComponent" />
+      <ComponentRef Id="NoticesComponent" />
+      <ComponentRef Id="BrainCleanup" />
+      <ComponentRef Id="CacheCleanup" />
+    </Feature>
+
+    <!-- ===== wizard: Welcome -> Install folder -> Install -> Finish (the licence page is skipped) ===== -->
+    <ui:WixUI Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
+    <WixVariable Id="WixUIBannerBmp" Value="assets\banner.bmp" />
+    <WixVariable Id="WixUIDialogBmp" Value="assets\dialog.bmp" />
+
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Start Roman now" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
+    <Property Id="WixShellExecTarget" Value="[#RomanExe]" />
+    <CustomAction Id="LaunchApplication" DllEntry="WixShellExec" Impersonate="yes" BinaryRef="Wix4UtilCA_X64" />
+
+    <UI>
+      <Publish Dialog="WelcomeDlg" Control="Next" Event="NewDialog" Value="InstallDirDlg" Order="99" Condition="NOT Installed" />
+      <Publish Dialog="InstallDirDlg" Control="Back" Event="NewDialog" Value="WelcomeDlg" Order="99" />
+      <Publish Dialog="ExitDialog" Control="Finish" Event="DoAction" Value="LaunchApplication"
+               Condition="WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1 AND NOT Installed" />
+    </UI>
+  </Package>
+
+  <Fragment>
+    <!-- the program: every file of the self-contained publish except Roman.exe (which carries the shortcut) -->
+    <ComponentGroup Id="AppFiles" Directory="APPDIR">
+      <Files Include="$(var.StagingDir)\app\**">
+        <Exclude Files="$(var.StagingDir)\app\Roman.exe" />
+      </Files>
+    </ComponentGroup>
+
+    <!-- the Whisper speech model (465 MB) -->
+    <ComponentGroup Id="ModelFiles" Directory="MODELSDIR">
+      <Files Include="$(var.ModelDir)\ggml-small.en.bin" />
+    </ComponentGroup>
+
+    <Component Id="RomanExeComponent" Directory="APPDIR" Guid="F62C97BB-E7EF-48D9-9042-1D81BADB5FA7">
+      <File Id="RomanExe" Source="$(var.StagingDir)\app\Roman.exe">
+        <Shortcut Id="RomanStartMenuShortcut" Directory="ProgramMenuFolder" Name="Roman"
+                  Description="Offline voice launcher" WorkingDirectory="APPDIR" Icon="RomanIcon" Advertise="no" />
+      </File>
+      <!-- a component with a shortcut is tracked by a per-user registry value (Windows Installer rule ICE43) -->
+      <RegistryValue Root="HKCU" Key="Software\Roman" Name="Installed" Type="integer" Value="1" KeyPath="yes" />
+      <!-- lets the optional Roman Brain package find this installation -->
+      <RegistryValue Root="HKCU" Key="Software\Roman" Name="InstallDir" Type="string" Value="[INSTALLFOLDER]" />
+    </Component>
+
+    <!-- start with Windows; removed again on uninstall -->
+    <Component Id="StartupComponent" Directory="INSTALLFOLDER" Guid="*">
+      <RegistryValue Root="HKCU" Key="Software\Microsoft\Windows\CurrentVersion\Run" Name="[RUNVALUENAME]"
+                     Type="string" Value="&quot;[APPDIR]Roman.exe&quot;" KeyPath="yes" />
+      <RemoveFolder Id="RemoveInstallFolder" On="uninstall" />
+    </Component>
+
+    <!-- Roman Brain (the 2.4 GB language model) is too big for an MSI, so "Install Roman Brain.cmd" copies it into models\llm.
+         Uninstalling Roman removes it again. -->
+    <Component Id="BrainCleanup" Directory="LLMDIR" Guid="*">
+      <RegistryValue Root="HKCU" Key="Software\Roman" Name="BrainCleanup" Type="integer" Value="1" KeyPath="yes" />
+      <RemoveFile Id="RemoveBrainModels" Name="*.gguf" On="uninstall" />
+      <RemoveFolder Id="RemoveLlmFolder" On="uninstall" />
+      <RemoveFolder Id="RemoveModelsFolder" Directory="MODELSDIR" On="uninstall" />
+    </Component>
+    <Component Id="CacheCleanup" Directory="CacheDir" Guid="*">
+      <RegistryValue Root="HKCU" Key="Software\Roman" Name="CacheCleanup" Type="integer" Value="1" KeyPath="yes" />
+      <RemoveFile Id="RemovePrefixCache" Name="prefix-*.bin" On="uninstall" />
+      <RemoveFolder Id="RemoveCacheFolder" On="uninstall" />
+      <RemoveFolder Id="RemoveRomanDataFolder" Directory="RomanDataDir" On="uninstall" />
+    </Component>
+
+    <Component Id="ReadmeComponent" Directory="INSTALLFOLDER" Guid="*">
+      <File Id="ReadmeTxt" Source="README.txt" KeyPath="yes" />
+    </Component>
+    <Component Id="NoticesComponent" Directory="INSTALLFOLDER" Guid="*">
+      <File Id="NoticesTxt" Source="THIRD-PARTY-NOTICES.txt" KeyPath="yes" />
+    </Component>
+  </Fragment>
+</Wix>
